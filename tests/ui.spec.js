@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
+import {updatedLabel} from '../lib/site-meta.js';
 async function bytesOf(pending){const download=await pending,stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);return {download,bytes:Buffer.concat(chunks)};}
 function zipFiles(bytes){const files={};let o=0;while(bytes.readUInt32LE(o)===0x04034b50){expect(bytes.readUInt16LE(o+8)).toBe(0);const size=bytes.readUInt32LE(o+18),names=bytes.readUInt16LE(o+26),extra=bytes.readUInt16LE(o+28),start=o+30+names+extra;files[bytes.subarray(o+30,o+30+names).toString()]=bytes.subarray(start,start+size);o=start+size;}return files;}
 async function date(page,value){await page.goto('./?cutoff='+value);await expect(page.locator('html')).toHaveAttribute('data-app-state','ready');}
@@ -19,7 +20,7 @@ test('clean header keeps preferences in the menu and three thumbnails',async({pa
   await expect(page.getByRole('tab')).toHaveCount(0);await expect(page.locator('#present-button,#timeline-panel,#model-filter')).toHaveCount(0);await expect(page.locator('[data-language="de"]')).not.toBeVisible();
   await expect(page.locator('.chart-thumbnail')).toHaveCount(3);await expect(page.locator('#content')).not.toContainText(/Timeline data|Under review|Benchmark results|About this benchmark|PPT|PowerPoint/);
   await expect(page.locator('.masthead-author')).toHaveText('Gilles Penning');await expect(page.locator('.masthead-author a')).toHaveAttribute('href','https://gillespenning.com/');await expect(page.locator('.author-byline')).toHaveText('Tracking what AI can do in medicine.');await expect(page.locator('.site-footer')).toContainText('by Gilles Penning');await expect(page.locator('.site-footer a[href="https://gillespenning.com/"]')).toHaveText('Gilles Penning');
-  await expect(page.locator('#editorial-check')).toHaveText('Last updated 22 Nov 2026');
+  await expect(page.locator('#editorial-check')).toHaveText('Last updated ' + updatedLabel());
   await page.locator('#menu-button').click();await expect(page.locator('[data-language="de"]')).toBeVisible();
 });
 
@@ -179,7 +180,9 @@ test('German dynamic summaries and AMIE clinical card retain exact evidence',asy
   await page.locator('[data-track-milestone="lower-amie-previsit-2026"]').click();
   const card=page.locator('.linked-milestone-card');await expect(card).toContainText('33/44');await expect(card).toContainText('25/44');await expect(card).toContainText('98 completed');await expect(card).toContainText('No control group');
   await expect(card.locator('.point-sources a')).toHaveAttribute('href',/^https:\/\/research.google\/pubs\//);
-  await page.keyboard.press('Escape');await expect(page.locator('#news-amie-before-the-appointment')).toContainText('24 Oct');
+  await page.keyboard.press('Escape');
+  await page.goto('./news/?lang=en');
+  await expect(page.locator('#amie-before-the-appointment time')).toHaveAttribute('datetime','2026-10-24');
 });
 
 test('news previews expand and archive shares navigation and menu',async({page})=>{
@@ -245,7 +248,7 @@ test('news chart link keeps the pulsing MAI-DxO milestone beside its evidence ca
  });
 
 test('compact menu and close headline metrics reflect owner choices',async({page})=>{
- await expect(page.locator('.masthead-menu #editorial-check')).toHaveText('Last updated 22 Nov 2026');
+ await expect(page.locator('.masthead-menu #editorial-check')).toHaveText('Last updated ' + updatedLabel());
  const title=await page.locator('#track-knowledge').boundingBox(),value=await page.locator('#chart-knowledge .track-headline-result').boundingBox();expect(value.x-title.x-title.width).toBeLessThan(35);
  await page.locator('#menu-button').click();await expect(page.locator('#site-menu').getByRole('link',{name:'About Me',exact:true})).toBeVisible();await expect(page.locator('#site-menu .author-card-links a')).toHaveCount(1);await expect(page.locator('#site-menu .author-card-links a[href="https://gillespenning.com/#about"]')).toBeVisible();await expect(page.locator('#site-menu > a[href="https://gillespenning.com/"]')).toBeVisible();
  const menuWimmel=page.locator('#site-menu > a[data-href-en="https://wimmelbild.gillespenning.com/en/"]');
