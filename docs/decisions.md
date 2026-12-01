@@ -135,3 +135,7 @@ Gate A passed after checking the JAMA Network Open full text (DOI 10.1001/jamane
 ## 21 November 2026 - Milestone filter bar removed
 
 - Owner asked to remove the "Filter milestones" bar (Topic, Test setting, "Major milestones only", benchmark-curve note) completely from the code. Markup, logic, CSS, German strings, tests and the per-tile `data-evidence-*` filter attributes were deleted. Topic and test-setting labels on cards, Data tables and the Glossary are unchanged, as are the classification data.
+
+## 1 December 2026 - CellGemma commentary in News
+
+Gilles approved adding his 1 December CellGemma post to the homepage and News archive. One bilingual record groups the verified LinkedIn post and Bluesky thread with the original slide. The technical report (Figure 5 and Section M.4) documents virtual screening followed by testing in thyroid cancer cell lines. The news item covers the model release and this research use case.

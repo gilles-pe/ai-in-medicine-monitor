@@ -427,3 +427,7 @@ Compactified the `#overview` card (`lib/overview.js`, `lib/i18n.js`, `monitor.cs
 - Added cookieless Umami Cloud analytics (`lib/site-meta.js`, injected via `scripts/prerender.mjs` with `data-domains="gillespenning.com,ai.gillespenning.com,wimmelbild.gillespenning.com"`) and updated EN/DE privacy notices in `datenschutz/index.html`.
 - Verified with `node scripts/prerender.mjs`, `npm run build`, `node scripts/verify-pages.mjs`, `node scripts/sync-monitor-docs.mjs --check`, `npm run typecheck`, `npm test` (103/103), and Playwright UI tests (desktop + mobile).
 
+
+## 1 December 2026 - CellGemma news
+
+Added the approved CellGemma commentary to the shared news feed and updated the site display date. Original links: LinkedIn and Bluesky. Research context: Google DeepMind technical report, Figure 5 and Section M.4. The GitHub Pages workflow builds and publishes the homepage and archive on pushes to main.

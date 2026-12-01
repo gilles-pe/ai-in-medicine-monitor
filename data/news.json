@@ -1,6 +1,39 @@
 {
   "items": [
     {
+      "id": "cellgemma-cancer-research",
+      "date": "2026-12-01",
+      "approved": true,
+      "category": "post",
+      "originalLanguage": "en",
+      "title": {
+        "en": "CellGemma",
+        "de": "CellGemma"
+      },
+      "summary": {
+        "en": "Google DeepMind today released CellGemma, an open AI model for cancer researchers to simulate in silico how human cells respond to drugs.",
+        "de": "Google DeepMind hat CellGemma veröffentlicht. Mit dem offenen KI-Modell können Krebsforscher simulieren, wie menschliche Zellen auf Wirkstoffe reagieren."
+      },
+      "sources": [
+        {
+          "platform": "linkedin",
+          "url": "https://www.linkedin.com/feed/update/urn:li:activity:7533653335762202624/"
+        },
+        {
+          "platform": "bluesky",
+          "url": "https://bsky.app/profile/gillespe.bsky.social/post/3n3nb6illsc2g"
+        }
+      ],
+      "thumbnail": {
+        "url": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:ye6f5e4n6cq5a2uaq7hijtii/bafkreigruekqzta4h5g3omcjhigxvzemx7x4m44juibrpppaz4uxpagquu",
+        "alt": {
+          "en": "Presentation slide about virtual screening and laboratory testing in cancer research",
+          "de": "Vortragsfolie zu virtuellen Simulationen und Labortests in der Krebsforschung"
+        },
+        "sourceUrl": "https://bsky.app/profile/gillespe.bsky.social/post/3n3nb6illsc2g"
+      }
+    },
+    {
       "id": "riemann-hypothesis-claude",
       "date": "2026-11-21",
       "approved": true,

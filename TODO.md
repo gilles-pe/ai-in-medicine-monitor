@@ -2,6 +2,10 @@
 
 The original phase 3 acceptance remains partly open. Current feature behavior is specified in FUNCTIONALITY.md; each run is recorded in docs/implementation-status.md. Historical backlog: docs/TODO.md.
 
+## 1 December 2026
+
+- [x] Add the approved CellGemma post to the shared homepage and archive news feed.
+
 ## 21 November 2026
 
 - [x] Review the Goldsmith discharge-summary study and add one bilingual Clinical Assistance evidence tile.
