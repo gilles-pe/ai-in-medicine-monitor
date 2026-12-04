@@ -3,9 +3,9 @@
     "title": "Digital Health & AI in Medicine",
     "xAxisRange": {
       "start": "2022-01",
-      "end": "2026-10"
+      "end": "2026-12"
     },
-    "lastUpdated": "2026-10-26",
+    "lastUpdated": "2026-12-04",
     "rules": {
       "xAxisMapping": "modelReleaseDate",
       "connectOnlyFrontier": true,
@@ -19,10 +19,10 @@
     "editorialStandard": "MONITOR_STANDARD.md",
     "designSpec": "DESIGN.md",
     "agentInstructions": "AGENTS.md",
-    "lastReviewedAt": "2026-11-21",
-    "lastDataChangeAt": "2026-11-21",
+    "lastReviewedAt": "2026-12-04",
+    "lastDataChangeAt": "2026-12-04",
     "importedFrom": "gemini-code-1792312905225.json",
-    "reviewNote": "Scoped review of Goldsmith et al. discharge-summary study on 21 November 2026. Other evidence retains its prior review state.",
+    "reviewNote": "Scoped review of the MedGemma 2 release, on-device specifications and manufacturer-reported MedAgentBench result on 4 December 2026. Other evidence retains its prior review state; no benchmark series changed.",
     "auditSummary": "38 numerical claims checked against original sources; 35 complete numeric records confirmed, 1 supplier-reported, 5 under review (including 3 source-checked values with unresolved commercial-model setup). MedQA protocols differ and do not form a confirmed frontier. Clinical base-model and product-harness comparisons remain distinct. Release-month positioning is provisional; evaluation dates remain unknown.",
     "timelineQualification": "Model release months are approximate availability proxies, not dates of the benchmark evaluations. Tests on older models are retrospective.",
     "packageVersion": "1.1",
@@ -84,6 +84,10 @@
       {
         "date": "2026-10-26",
         "action": "Owner-approved Professional extension: Astra 64.7 / Sol 64.2 reported + qualified (grader not explicit). Separate Anthropic grader groups. Verified Opus 4.8 56.9 / Mythos 5 66.0; Opus 4.7 51.9 uses Sonnet 4.6, not Opus 4.8. Preserved paper 47.0, physician 43.7, Core and raw/adjusted separation. No aggregator source or news."
+      },
+      {
+        "date": "2026-12-04",
+        "action": "Owner-approved MedGemma 2 capability milestone dated 3 December 2026, bilingual with one overview anchor and canonical card. Source review confirms quantized E4B inference-memory estimate and supplier-reported 86.3% MedAgentBench success (26B); comparison protocol is unresolved, so no benchmark point/frontier changed. Updated site, scoped review and data-change dates."
       }
     ],
     "previousTitles": [
@@ -3877,7 +3881,7 @@
             {
               "id": "hab-v2-opus5",
               "model": "Claude Code / Opus 5",
-              "value": 32.0,
+              "value": 32,
               "successes": 24,
               "tasks": 75,
               "attemptsPerTask": 1,
@@ -3957,10 +3961,10 @@
   "extensions": {
     "legacyDashboard": {
       "editorialStatus": {
-        "updatedAt": "2026-10-25",
-        "checkedAt": "2026-10-25",
+        "updatedAt": "2026-12-04",
+        "checkedAt": "2026-12-04",
         "coverageNote": "Historical starter dataset from three original papers: 13 measurements. Not a complete market overview or a claim about current leading performance. Each track currently contains one publication version, so it cannot establish a time trend.",
-        "updateNote": "AMIE previsit final abstract checked on 25 October 2026; benchmark scores and their 23 October review unchanged. No automated or independent expert review."
+        "updateNote": "MedGemma 2 official release and deployment specifications reviewed 4 December 2026; no numeric benchmark series altered. Prior evidence retains its original review dates."
       },
       "measurements": [
         {
@@ -4784,6 +4788,16 @@
           "kind": "Blinded retrospective noninferiority study",
           "checkedAt": "2026-11-21",
           "summary": "Reviewers would sign off with no or minor edits in 646 of 720 AI-draft reviews (89.7%) and 485 of 722 clinician-written reviews (67.1%), a raw difference of 22.6 percentage points. Adjusted estimates were 92.2% vs 70.0% (+22.2 percentage points, 95% CI 19.0 to 27.5), meeting the prespecified noninferiority margin of −5 percentage points."
+        },
+        {
+          "id": "medgemma2-google-2026",
+          "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "publisher": "Google Research",
+          "version": "03.12.2026 · model release",
+          "kind": "Official model release · supplier report",
+          "summary": "Medical AI runs offline on suitable smartphones",
+          "checkedAt": "2026-12-04"
         }
       ],
       "studies": [
@@ -5721,6 +5735,23 @@
           },
           "timeline_year": 2026,
           "journal_citation": "arXiv 2608.07418v1 (2026)"
+        },
+        {
+          "id": "medgemma2-2026",
+          "seriesId": "reasoning",
+          "year": 2026,
+          "date": "2026-12-03",
+          "label": "MedGemma 2",
+          "sourceId": "medgemma2-google-2026",
+          "kind": "Official model release · supplier report",
+          "finding": "Google releases two medical AI models with open weights. The smaller model runs on smartphones with just 4–5 GB of active memory in its quantized version. According to Google, the larger model completes 86.3% of simulated clinical workflow tasks in MedAgentBench. This opens up new possibilities for integrating AI directly into medical devices without relying on cloud infrastructure.",
+          "limitations": "Manufacturer-reported benchmark; equivalence to the original Stanford agent harness has not been established. The 86.3% result does not apply to the quantized smartphone build. No prospective patient testing, patient-outcome evidence or medical-device approval is established by this release. Application-specific validation is required.",
+          "locator": "Google Research announcement (3 December 2026); Model card, agentic benchmarks, MedAgentBench row; Google AI Edge, Model Specifications & Runtime Configuration",
+          "positionBasis": "Illustrative index; the source does not validate the vertical coordinate",
+          "cardId": "medgemma2-2026",
+          "preEditorialMigration": {},
+          "timeline_year": 2026,
+          "journal_citation": "Google Research / Google for Developers (3 December 2026)"
         }
       ],
       "trackMilestones": [
@@ -6699,7 +6730,8 @@
           "diagnostic-rct-2024-source",
           "metr-2025-source",
           "amie-2025-source",
-          "mira-2026-source"
+          "mira-2026-source",
+          "medgemma2-google-2026"
         ],
         "track": [
           "lower-usmle-2023-source",
@@ -7935,7 +7967,18 @@
         "Molina commentary": "Begleitkommentar von Molina",
         "Discussion of long and fragmented records and the work of verifying AI drafts.": "Diskussion langer, fragmentierter Akten und des Aufwands bei der Prüfung von KI-Entwürfen.",
         "Primary Methods, Results and figures checked on 21 November 2026. The sign-off comparison uses a study-specific protocol and sits outside the benchmark lines.": "Methoden, Ergebnisse und Abbildungen der Originalstudie am 21. November 2026 geprüft. Die Freigabebewertung folgt einem studienspezifischen Protokoll und steht außerhalb der Benchmark-Kurven.",
-        "GPT-4o mini": "GPT-4o mini"
+        "GPT-4o mini": "GPT-4o mini",
+        "MedGemma 2 - Medical AI without the cloud": "MedGemma 2 - Medizinische KI ohne Cloud",
+        "Medical AI without the cloud": "Medizinische KI ohne Cloud",
+        "Google releases two medical AI models with open weights. The smaller model runs on smartphones with just 4–5 GB of active memory in its quantized version. According to Google, the larger model completes 86.3% of simulated clinical workflow tasks in MedAgentBench. This opens up new possibilities for integrating AI directly into medical devices without relying on cloud infrastructure.": "Google veröffentlicht zwei medizinische KI-Modelle mit offenen Gewichten. Das kleinere Modell läuft in der quantisierten Version mit nur 4–5 GB aktivem Arbeitsspeicher auf Smartphones. Laut Google erledigt das größere Modell 86,3 % der simulierten klinischen Aufgaben im MedAgentBench. Damit entstehen neue Möglichkeiten, KI direkt in Medizinprodukte zu integrieren, unabhängig von der Cloud.",
+        "MedGemma 2 E4B: mixed 4/8-bit LiteRT-LM build, approximately 4–5 GB inference memory; Google recommends 12 GB total device RAM. The 26B mixture-of-experts model is intended for local servers or cloud. Google's model card reports 86.3% success for the 26B model, versus 81.3% for Gemma 4 26B, on MedAgentBench (virtual EHR tasks).": "MedGemma 2 E4B: gemischte 4/8-Bit-LiteRT-LM-Version, etwa 4–5 GB Speicher für die Inferenz; Google empfiehlt 12 GB Gesamtspeicher. Das größere 26B-Mixture-of-Experts-Modell ist für lokale Server oder die Cloud gedacht. Googles Modellkarte nennt 86,3 % Aufgabenerfolg für das 26B-Modell gegenüber 81,3 % für Gemma 4 26B im MedAgentBench (virtuelle elektronische Patientenakte).",
+        "Manufacturer-reported benchmark; equivalence to the original Stanford agent harness has not been established. The 86.3% result does not apply to the quantized smartphone build. No prospective patient testing, patient-outcome evidence or medical-device approval is established by this release. Application-specific validation is required.": "Herstellerangaben zum Benchmark; die Vergleichbarkeit mit dem ursprünglichen Stanford-Agentenaufbau ist nicht nachgewiesen. Die 86,3 % gelten nicht für die quantisierte Smartphone-Version. Die Veröffentlichung belegt weder prospektive Patiententests noch Patientennutzen oder eine Zulassung als Medizinprodukt. Jede konkrete Anwendung muss validiert werden.",
+        "Medical AI runs offline on suitable smartphones": "Medizinische KI läuft offline auf geeigneten Smartphones",
+        "Owner-approved technology milestone. Manufacturer-reported benchmark, not a confirmed comparable frontier measurement. Reviewed 4 December 2026.": "Freigegebener technologischer Meilenstein. Herstellerangabe, kein bestätigter vergleichbarer Spitzenwert. Geprüft am 4. Dezember 2026.",
+        "Open weights": "Offene Gewichte",
+        "On-device AI": "KI auf dem Gerät",
+        "Simulated workflow": "Simulierter Ablauf",
+        "Official model release · supplier report": "Offizielle Modellveröffentlichung · Herstellerangaben"
       }
     },
     "navigation": {
@@ -8488,7 +8531,7 @@
             {
               "id": "hab-v2-opus5",
               "model": "Claude Code / Opus 5",
-              "value": 32.0,
+              "value": 32,
               "successes": 24,
               "tasks": 75,
               "attemptsPerTask": 1,
@@ -14689,7 +14732,7 @@
       "finding": {
         "headline": "24 of 75 tasks succeeded (32.0%).",
         "explanation": "Binary task success under the v2 protocol; not a clinical-care success rate.",
-        "value": 32.0,
+        "value": 32,
         "unit": "%",
         "kind": "quantitative"
       },
@@ -14784,6 +14827,67 @@
         "testSetting": "retrospective_records",
         "studyDesign": "retrospective_evaluation",
         "milestone": false,
+        "realPatientTested": false,
+        "patientOutcomeEvidence": false,
+        "classificationStatus": "reviewed"
+      }
+    },
+    "medgemma2-2026": {
+      "title": "MedGemma 2 - Medical AI without the cloud",
+      "badge": {
+        "kind": "vendor_report",
+        "year": 2026
+      },
+      "tags": [
+        "Open weights",
+        "On-device AI",
+        "Simulated workflow"
+      ],
+      "finding": {
+        "headline": "Medical AI without the cloud",
+        "explanation": "Google releases two medical AI models with open weights. The smaller model runs on smartphones with just 4–5 GB of active memory in its quantized version. According to Google, the larger model completes 86.3% of simulated clinical workflow tasks in MedAgentBench. This opens up new possibilities for integrating AI directly into medical devices without relying on cloud infrastructure.",
+        "value": null,
+        "unit": null,
+        "kind": "historical_event"
+      },
+      "setup": "MedGemma 2 E4B: mixed 4/8-bit LiteRT-LM build, approximately 4–5 GB inference memory; Google recommends 12 GB total device RAM. The 26B mixture-of-experts model is intended for local servers or cloud. Google's model card reports 86.3% success for the 26B model, versus 81.3% for Gemma 4 26B, on MedAgentBench (virtual EHR tasks).",
+      "limitations": "Manufacturer-reported benchmark; equivalence to the original Stanford agent harness has not been established. The 86.3% result does not apply to the quantized smartphone build. No prospective patient testing, patient-outcome evidence or medical-device approval is established by this release. Application-specific validation is required.",
+      "teaser": "Medical AI runs offline on suitable smartphones",
+      "timeline_year": 2026,
+      "evidence_date": "2026-12-03",
+      "date_basis": "model_release",
+      "timeline_note": "The vertical position is illustrative; this source does not measure IQ.",
+      "sources": [
+        {
+          "title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
+          "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+          "journal_citation": "Google Research / Google for Developers (3 December 2026)",
+          "locator": "Release announcement"
+        },
+        {
+          "title": "MedGemma 2 model card",
+          "url": "https://developers.google.com/health-ai-developer-foundations/medgemma/model-card",
+          "journal_citation": "Google for Developers (3 December 2026)",
+          "locator": "Agentic benchmarks: MedAgentBench row, 26B model"
+        },
+        {
+          "title": "MedGemma 2 on-device deployment",
+          "url": "https://developers.google.com/edge/litert-lm/models/medgemma-2",
+          "journal_citation": "Google AI Edge",
+          "locator": "Model Specifications & Runtime Configuration: Active RAM Footprint"
+        }
+      ],
+      "validation": {
+        "status": "reported",
+        "reviewedAt": "2026-12-04",
+        "reviewedBy": "Monitor editorial source review",
+        "note": "Owner-approved technology milestone. Manufacturer-reported benchmark, not a confirmed comparable frontier measurement. Reviewed 4 December 2026."
+      },
+      "classification": {
+        "topic": "capability",
+        "testSetting": "simulated_workflow",
+        "studyDesign": "benchmark",
+        "milestone": true,
         "realPatientTested": false,
         "patientOutcomeEvidence": false,
         "classificationStatus": "reviewed"

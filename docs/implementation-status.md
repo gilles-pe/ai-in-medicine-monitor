@@ -431,3 +431,7 @@ Compactified the `#overview` card (`lib/overview.js`, `lib/i18n.js`, `monitor.cs
 ## 1 December 2026 - CellGemma news
 
 Added the approved CellGemma commentary to the shared news feed and updated the site display date. Original links: LinkedIn and Bluesky. Research context: Google DeepMind technical report, Figure 5 and Section M.4. The GitHub Pages workflow builds and publishes the homepage and archive on pushes to main.
+
+## 4 December 2026 - MedGemma 2 milestone
+
+Added bilingual overview evidence anchor and canonical card dated 3 December 2026, linked to Google primary sources. Updated the scope-specific evidence review and data-change metadata, legacy editorial status, x-axis metadata end month, generated data contracts, site header/SEO dates, sitemap and llms.txt. Existing 53 numeric observations and benchmark frontiers unchanged. Local CI execution not available in the connector workflow; repository Pages workflow performs build, data/type checks and production browser acceptance on main.
