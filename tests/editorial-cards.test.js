@@ -15,7 +15,7 @@ test('research corrections preserve observed scores while fixing setup, dates an
   for(const id of ['2.14','2.15']){assert.equal(point(id).validation.status,'reported');assert.equal(point(id).publicationDate,'2026-06-09');assert.equal(point(id).validation.comparability,'different_protocol');assert.ok(eligibilityReasons(point(id)).length);}
 });
 test('every canonical card has one scannable layout, no Q&A or orphaned metadata delimiter',()=>{
-  assert.equal(Object.keys(monitorData.editorialCards).length,125);
+  assert.equal(Object.keys(monitorData.editorialCards).length,126);
   for(const id of Object.keys(monitorData.editorialCards)){
     const html=pointCardHtml(editorialCard(id));
     assert.match(html,/card-key-finding/);assert.match(html,/SETUP &amp; COHORT/);assert.match(html,/LIMITATIONS &amp; VALIDITY/);
@@ -54,4 +54,15 @@ test('MAI-DxO is a separate Science milestone, not a chart frontier',()=>{
   assert.match(card.limitations,/304-case AI and 56-case physician samples/);
   assert.equal(card.validation.comparability,'different_protocol');
   assert.ok(!points.some(point=>point.cardId==='lower-mai-dxo-2026'));
+});
+
+test('MedGemma 2 is a bilingual supplier-reported capability milestone, not a benchmark frontier',()=>{
+  const card=editorialCard('medgemma2-2026');
+  assert.equal(card.evidence_date,'2026-12-03');
+  assert.equal(card.classification.milestone,true);
+  assert.equal(card.validation.status,'reported');
+  assert.match(card.finding.explanation,/86\.3%/);
+  assert.match(card.limitations,/quantized smartphone build/);
+  assert.ok(!points.some(point=>point.cardId==='medgemma2-2026'));
+  assert.ok(monitorData.extensions.locales.de[card.finding.explanation]);
 });
