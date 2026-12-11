@@ -437,3 +437,9 @@ Added the approved CellGemma commentary to the shared news feed and updated the 
 Added bilingual overview evidence anchor and canonical card dated 3 December 2026, linked to Google primary sources. Updated the scope-specific evidence review and data-change metadata, legacy editorial status, x-axis metadata end month, generated data contracts, site header/SEO dates, sitemap and llms.txt. Existing 53 numeric observations and benchmark frontiers unchanged. Local CI execution not available in the connector workflow; repository Pages workflow performs build, data/type checks and production browser acceptance on main.
 
 Release validation: the initial CI run identified two stale test fixtures (125 canonical cards and the 1 December site date). Updated the expected count to 126, updated timestamp assertions to 4 December and added regression coverage for MedGemma 2's reported status, bilingual copy and separation from benchmark curves.
+
+## 11. Dezember 2026 - KI-Fortschritt im News-Archiv
+
+- Bilingualer Kommentar mit [Originalthread auf Bluesky](https://bsky.app/profile/gillespe.bsky.social/post/3n4f4yeg2g22o) und Originalgrafik aus dem zweiten Post. Das Publikationsdatum stammt aus dem Thread.
+- Der Beitrag erscheint im News-Archiv. Der Renderer lässt Einträge mit `archiveOnly: true` in der Startseitenvorschau und im RSS-Feed aus.
+- Die News-Tests prüfen die Platzierung in beiden Sprachfassungen sowie die vier Vorschauplätze auf der Startseite. GitHub Pages veröffentlicht den statischen Build nach dem Push auf `main`.

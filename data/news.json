@@ -1,6 +1,36 @@
 {
   "items": [
     {
+      "id": "ai-progress-autonomous-research",
+      "date": "2026-12-11",
+      "approved": true,
+      "archiveOnly": true,
+      "category": "post",
+      "originalLanguage": "en",
+      "title": {
+        "en": "How fast is AI progress accelerating?",
+        "de": "Wie stark beschleunigt sich der KI-Fortschritt?"
+      },
+      "summary": {
+        "en": "My take on Anthropic’s projections for autonomous AI work, recent progress on open problems in mathematics, and what AI agents that can work independently for longer might mean for medical research.",
+        "de": "Meine Gedanken zu Anthropics Prognosen für autonome KI-Aufgaben, zu Fortschritten bei offenen Mathematikproblemen und dazu, was länger selbstständig arbeitende KI-Agenten für die medizinische Forschung bedeuten könnten."
+      },
+      "sources": [
+        {
+          "platform": "bluesky",
+          "url": "https://bsky.app/profile/gillespe.bsky.social/post/3n4f4yeg2g22o"
+        }
+      ],
+      "thumbnail": {
+        "url": "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:ye6f5e4n6cq5a2uaq7hijtii/bafkreigl2ovne5p67hce64au4plm5fkpno46il6wkhgb7asjqnmts32aba",
+        "alt": {
+          "en": "AECI chart with projected human-equivalent task horizons at a 50% success rate",
+          "de": "AECI-Grafik zu prognostizierten Aufgabenhorizonten bei 50 Prozent Erfolgswahrscheinlichkeit"
+        },
+        "sourceUrl": "https://bsky.app/profile/gillespe.bsky.social/post/3n4f4yem5q22o"
+      }
+    },
+    {
       "id": "cellgemma-cancer-research",
       "date": "2026-12-01",
       "approved": true,

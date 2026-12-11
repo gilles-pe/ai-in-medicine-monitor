@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { orderedNews, renderNewsSidebar, renderNewsArchive, newsCategory, newsLanguage } from '../lib/news.js';
+import { orderedNews, renderNewsSidebar, renderNewsArchive, renderNewsRss, newsCategory, newsLanguage } from '../lib/news.js';
 
 test('news retains original publication dates and orders approved stories newest first', () => {
   const items = orderedNews();
@@ -35,6 +35,22 @@ test('dashboard has four recent stories and All opens the full translated archiv
   assert.match(archive, /id="heart-blue-screen"/);
   assert.doesNotMatch(archive, /<details|<summary|fold-preview/);
   assert.match(archive, /id="news-year-2026"/);
+});
+
+test('archive-only news appears in the archive and leaves all four dashboard slots available', () => {
+  const item = orderedNews().find(({ id }) => id === 'ai-progress-autonomous-research');
+  assert.equal(item.archiveOnly, true);
+  for (const locale of ['en', 'de']) {
+    const home = renderNewsSidebar(locale);
+    const archive = renderNewsArchive(locale);
+    assert.ok(archive.includes('id="' + item.id + '"'));
+    assert.ok(archive.includes(item.title[locale]));
+    assert.ok(archive.includes(item.sources[0].url));
+    assert.ok(archive.includes(item.thumbnail.url));
+    assert.ok(!home.includes(item.id));
+    assert.equal((home.match(/<li>/g) ?? []).length, 4);
+  }
+  assert.ok(!renderNewsRss().includes(item.id));
 });
 
 test('every Substack story has a star and original links carry named platform icons', () => {
