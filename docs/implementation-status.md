@@ -448,3 +448,11 @@ Release validation: the initial CI run identified two stale test fixtures (125 c
 ### Ergänzung am 11. Dezember 2026
 
 - Gilles hat die Startseitenvorschau ebenfalls freigegeben. Der gemeinsame Eintrag erscheint nach Datum zuerst auf der Startseite und im Archiv. Beide Seiten laden im veröffentlichten Build dieselbe versionierte News-Datei.
+
+## 11 December 2026 - Autonomous Task Horizon prototype (`gilles-pe/agent-board#10`)
+
+- Built an interactive bilingual (EN/DE) **Autonomous Task Horizon** companion section (`#chart-autonomy-horizon`) paired directly beneath `#chart-autonomy` (preserving existing clinical success-rate series, 17 observations, `57.3%` headline, `data/monitor-data.json` SHA-256 contract, and `<720px` card height budget on `#chart-autonomy`).
+- Strictly separates human expert reference task duration (log scale `1 s` – `1 wk`), success threshold (`50%` vs `80%`, plus `50% & 80%`), and unstandardized AI execution time (`Not reported`).
+- Separates verified primary datasets without bridging incompatible protocols (`data/task-horizons.json`, 52 records): METR Time Horizon v1.0 pre-2023 anchors (`gpt2`..`gpt-3.5-turbo-instruct`), METR Time Horizon v1.1 (`benchmark_results_1_1.yaml`, 23 models 2023–Apr 2026 with `50%` & `80%` + 95% CIs and `>16 h` saturation warning), METR Q4 2026 Combined `TH1.1 + TH2` (15 models up to GPT-6 Astra `40.3 h` @50% with explicit `80% = not reported`), and METR Q4 2026 `TH2 (Verifiable)` (11 models showing `50%` vs `80%`, e.g., GPT-6 Astra `27.1 h` vs `5.4 h`).
+- Includes explicit scope guardrails (*General AI / software-oriented benchmark — not clinical validation*; medical workflows lack an empirical human-duration benchmark; *50% success on long tasks ≠ 100% reliability on short tasks*; GPT-5.6 Sol reward-hacking note) and a collapsed-by-default **AECI Scenario Explorer** (`186–300`, fixed `50%` threshold, `H(A) = 1 week × 2^((A − 186)/5)`, Anthropic WP 2026-04 caveats).
+

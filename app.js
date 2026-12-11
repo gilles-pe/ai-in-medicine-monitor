@@ -17,6 +17,7 @@ import newsData from './data/news.json' with { type: 'json' };
 import { renderPreviewSection, renderStudyButtons, renderTrackSection, renderSourceIndex, resetAbbreviations } from './lib/published-page.js';
 import { updatedMarkup } from './lib/site-meta.js';
 import { filterMeasurements, latestByModel, escapeHtml as e } from './lib/selectors.js';
+import { renderTaskHorizonSection, horizonCard, renderAeciReadoutHtml } from './lib/task-horizon.js';
 
 const dashboardNews = orderedNews(newsData.items);
 const $=selector=>document.querySelector(selector);
@@ -27,7 +28,7 @@ document.documentElement.lang=getLanguage();
 const today=new Date().toISOString().slice(0,10);
 const sharedCutoff=new URLSearchParams(location.search).get('cutoff');
 const initialCutoff=/^\d{4}-\d{2}-\d{2}$/.test(sharedCutoff||'')&&Number.isFinite(Date.parse(sharedCutoff+'T00:00:00Z'))&&new Date(sharedCutoff+'T00:00:00Z').toISOString().slice(0,10)===sharedCutoff&&sharedCutoff>='1950-01-01'&&sharedCutoff<='2030-12-31'?sharedCutoff:today;
-const state={cutoff:initialCutoff,model:'',zoomedChart:null,ranges:{}};
+const state={cutoff:initialCutoff,model:'',zoomedChart:null,ranges:{},taskHorizon:{threshold:'both',suite:'all',range:'all',showTrend:false,aeci:186,aeciOpen:false,tableOpen:false}};
 const dates=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const numbers=new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
 const date=value=>dates.format(new Date(value+'T00:00:00Z'));
@@ -78,7 +79,7 @@ function syncCardShareMeta(id){
 function highlightCard(id){
   shell.querySelectorAll('.is-selected').forEach(el=>{el.classList.remove('is-selected');el.removeAttribute('aria-current');});
   if(!id)return;
-  const attrs=['data-monitor-point','data-monitor-cluster','data-point-id','data-overview-point','data-overview-cluster','data-track-milestone','data-study-id','data-history-id','data-observation-id','data-latest-card'];
+  const attrs=['data-monitor-point','data-monitor-cluster','data-point-id','data-overview-point','data-overview-cluster','data-track-milestone','data-study-id','data-history-id','data-observation-id','data-latest-card','data-horizon-point','data-horizon-cluster','data-horizon-id'];
   shell.querySelectorAll(attrs.map(a=>'['+a+']').join(',')).forEach(el=>{
     if(attrs.some(a=>(el.getAttribute(a)||'').split(',').includes(id))){el.classList.add('is-selected');if(el.matches('button,[role="button"]'))el.setAttribute('aria-current','true');if(el.closest('.milestone-reading'))el.closest('.milestone-reading').classList.add('is-selected');}
   });
@@ -87,6 +88,35 @@ function showEditorialCard(id){
   const card=editorialCard(id);if(!card)return;
   if(shell.querySelector('.linked-milestone-card'))closeLinkedMilestone();
   hover?.hide();$('#detail-body').innerHTML=pointCardHtml(card);if(!dialog.open)dialog.showModal();highlightCard(id);syncCardShareMeta(id);
+}
+function showHorizonPoint(id){
+  const card=horizonCard(id,getLanguage());if(!card)return;
+  if(shell.querySelector('.linked-milestone-card'))closeLinkedMilestone();
+  hover?.hide();$('#detail-body').innerHTML=pointCardHtml(card);if(!dialog.open)dialog.showModal();highlightCard(id);syncCardShareMeta(null);
+}
+function syncHorizonOpenFlags(){
+  const el=$('#chart-autonomy-horizon');if(!el)return;
+  state.taskHorizon.aeciOpen=Boolean(el.querySelector('.horizon-aeci-explorer')?.open);
+  state.taskHorizon.tableOpen=Boolean(el.querySelector('.horizon-data-table')?.open);
+}
+function refreshTaskHorizon(){
+  const el=$('#chart-autonomy-horizon');
+  if(!el){render();return;}
+  syncHorizonOpenFlags();
+  el.outerHTML=renderTaskHorizonSection(state.cutoff,{...state.taskHorizon,zoomed:state.zoomedChart==='autonomy-horizon',lang:getLanguage()});
+  syncZoomState();
+}
+function updateAeciValue(next){
+  const val=Math.max(186,Math.min(300,Math.round(Number(next)||186)));
+  state.taskHorizon.aeci=val;
+  const el=$('#chart-autonomy-horizon');if(!el)return;
+  const slider=el.querySelector('#aeci-scenario-slider');
+  const out=el.querySelector('#aeci-slider-output');
+  const readout=el.querySelector('#aeci-scenario-readout');
+  if(slider){slider.value=String(val);slider.setAttribute('aria-valuenow',String(val));}
+  if(out)out.textContent=String(val);
+  if(readout)readout.innerHTML=renderAeciReadoutHtml(val,getLanguage());
+  el.querySelectorAll('[data-aeci-preset]').forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.aeciPreset)===val)));
 }
 function showMeasurement(id){if(rows().some(item=>item.id===id))showEditorialCard(id);}
 function showTrackMilestone(id){if([...trackMilestones,trustContext].some(item=>item.id===id&&item.date<=state.cutoff))showEditorialCard(id);}
@@ -164,13 +194,20 @@ function showHistory(id){if(visibleHistory(state.cutoff).some(item=>item.id===id
 function showOverviewPoint(id){if(visibleAnchors(state.cutoff).some(item=>item.id===id))showEditorialCard(id);}
 function clusterHeading(title){return '<div class="card-topbar"><h2 id="detail-title" class="dialog-title">'+e(title)+'</h2><button id="close-dialog" class="card-close" data-card-close type="button" aria-label="Close card">×</button></div>';}
 function showCardSelection(ids,index=0){
-  const cards=ids.map(editorialCard).filter(Boolean);if(!cards.length)return;
+  const lang=getLanguage();
+  const cards=ids.map(id=>editorialCard(id)||horizonCard(id,lang)).filter(Boolean);if(!cards.length)return;
   const selected=Math.max(0,Math.min(index,cards.length-1));
   hover?.hide();
-  const controls=cards.length>1?'<div class="card-selection" role="group" aria-label="Results">'+cards.map((card,i)=>'<button type="button" data-card-choice="'+i+'" aria-pressed="'+(i===selected)+'">'+e(card.title)+'</button>').join('')+'</div>':'';
+  const choiceLabel=card=>{
+    if(!card.noShare)return card.title;
+    const tag=card.id.endsWith(':p80')?'80%':(card.id.endsWith(':p80_missing')?(lang==='de'?'80 % k. A.':'80% n/a'):'50%');
+    return `${card.title} (${tag})`;
+  };
+  const controls=cards.length>1?'<div class="card-selection" role="group" aria-label="Results">'+cards.map((card,i)=>'<button type="button" data-card-choice="'+i+'" aria-pressed="'+(i===selected)+'">'+e(choiceLabel(card))+'</button>').join('')+'</div>':'';
   dialog.dataset.cardIds=cards.map(c=>c.id).join(',');
-  $('#detail-body').innerHTML=controls+pointCardHtml(cards[selected]);if(!dialog.open)dialog.showModal();highlightCard(cards[selected].id);syncCardShareMeta(cards[selected].id);
+  $('#detail-body').innerHTML=controls+pointCardHtml(cards[selected]);if(!dialog.open)dialog.showModal();highlightCard(cards[selected].id);syncCardShareMeta(cards[selected].noShare?null:cards[selected].id);
 }
+function showHorizonCluster(ids){showCardSelection(String(ids).split(',').filter(Boolean));}
 function showOverviewCluster(ids){const visible=new Set(visibleAnchors(state.cutoff).map(p=>p.id));showCardSelection(ids.split(',').filter(id=>visible.has(id)));}
 function renderPreviews(){
   return renderPreviewSection(state.cutoff, state.model);
@@ -182,7 +219,7 @@ function showMonitorPoint(id){
 function showMonitorCluster(ids){showCardSelection(ids.split(',').filter(id=>monitorPoint(id)?.point.validation.status==='confirmed'));}
 function syncZoomState(){
   shell.querySelectorAll('.chart-download').forEach(el=>el.remove());
-  if(state.zoomedChart){const target=state.zoomedChart==='overview'?$('#overview'):$('#chart-'+state.zoomedChart);const button=document.createElement('button');button.type='button';button.className='chart-download';button.textContent='Download PNG';button.dataset.chartDownload=state.zoomedChart;target?.querySelector('.track-actions,.section-title')?.append(button);}
+  if(state.zoomedChart){const target=state.zoomedChart==='overview'?$('#overview'):$('#chart-'+state.zoomedChart);const button=document.createElement('button');button.type='button';button.className='chart-download';button.textContent=getLanguage()==='de'&&state.zoomedChart==='autonomy-horizon'?'PNG herunterladen':'Download PNG';if(state.zoomedChart==='autonomy-horizon')button.dataset.horizonDownload='autonomy-horizon';else button.dataset.chartDownload=state.zoomedChart;target?.querySelector('.track-actions,.section-title')?.append(button);}
   document.querySelectorAll('.is-zoomed').forEach(el=>el.classList.remove('is-zoomed'));
   document.body.classList.toggle('has-zoomed-chart',Boolean(state.zoomedChart));
   let backdrop=$('#chart-zoom-backdrop');
@@ -200,19 +237,29 @@ function syncZoomState(){
     btn.setAttribute('title',active?'Close full view':'Expand chart');
     btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(active?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+'</svg>';
   });
+  shell.querySelectorAll('[data-horizon-zoom]').forEach(btn=>{
+    const active=btn.dataset.horizonZoom===state.zoomedChart;
+    const de=getLanguage()==='de';
+    btn.setAttribute('aria-pressed',String(active));
+    btn.setAttribute('aria-label',active?(de?'Vollansicht schließen':'Exit full view'):(de?'Diagramm Autonomer Aufgaben-Zeithorizont vergrößern':'Expand Autonomous Task Horizon chart'));
+    btn.setAttribute('title',active?(de?'Vollansicht schließen':'Close full view'):(de?'Diagramm vergrößern':'Expand chart'));
+    btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(active?'<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>':'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')+'</svg>';
+  });
 }
 function toggleChartZoom(target){
   hover?.hide();
   const previous=state.zoomedChart;
   state.zoomedChart=state.zoomedChart===target?null:target;
   syncZoomState();
-  shell.querySelector('[data-chart-zoom="'+(state.zoomedChart||previous)+'"]')?.focus({preventScroll:true});
+  const key=state.zoomedChart||previous;
+  shell.querySelector('[data-chart-zoom="'+key+'"],[data-horizon-zoom="'+key+'"]')?.focus({preventScroll:true});
 }
 function renderTrack(track){
-  return renderTrackSection(track, state.cutoff, {model:state.model, zoomed:state.zoomedChart===track.id,range:state.ranges[track.id]||'all'});
+  return renderTrackSection(track, state.cutoff, {model:state.model, zoomed:state.zoomedChart===track.id, range:state.ranges[track.id]||'all', taskHorizon:{...state.taskHorizon, zoomed:state.zoomedChart==='autonomy-horizon'}, lang:getLanguage()});
 }
 function render(){
   resetAbbreviations();
+  syncHorizonOpenFlags();
   const openSources=[...shell.querySelectorAll('.section-sources[open]')].map(el=>el.id);
   const openOverviewTable=shell.querySelector('#overview .chart-data-table')?.open;
   const openOverviewMilestones=shell.querySelector('#overview-milestone-strip')?.open;
@@ -250,6 +297,13 @@ async function action(event){
   const shareBtn=event.target.closest('[data-card-share]');
   if(shareBtn){await copyShareLink(shareBtn);return;}
   if(event.target.closest('[data-track-milestone]')&&shell.querySelector('.linked-milestone-card'))closeLinkedMilestone();
+  const hThreshold=event.target.closest('[data-horizon-threshold]');if(hThreshold){hover?.hide();state.taskHorizon.threshold=hThreshold.dataset.horizonThreshold;refreshTaskHorizon();shell.querySelector('[data-horizon-threshold="'+state.taskHorizon.threshold+'"]')?.focus({preventScroll:true});return;}
+  const hSuite=event.target.closest('[data-horizon-suite]');if(hSuite){hover?.hide();state.taskHorizon.suite=hSuite.dataset.horizonSuite;refreshTaskHorizon();shell.querySelector('[data-horizon-suite="'+state.taskHorizon.suite+'"]')?.focus({preventScroll:true});return;}
+  const hRange=event.target.closest('[data-horizon-range]');if(hRange){hover?.hide();state.taskHorizon.range=hRange.dataset.horizonRange;refreshTaskHorizon();shell.querySelector('[data-horizon-range="'+state.taskHorizon.range+'"]')?.focus({preventScroll:true});return;}
+  const hTrend=event.target.closest('[data-horizon-trend]');if(hTrend){hover?.hide();state.taskHorizon.showTrend=!state.taskHorizon.showTrend;refreshTaskHorizon();shell.querySelector('[data-horizon-trend]')?.focus({preventScroll:true});return;}
+  const aeciPreset=event.target.closest('[data-aeci-preset]');if(aeciPreset){updateAeciValue(aeciPreset.dataset.aeciPreset);return;}
+  const hZoom=event.target.closest('[data-horizon-zoom]');if(hZoom){toggleChartZoom(hZoom.dataset.horizonZoom);return;}
+  const hDownload=event.target.closest('[data-horizon-download]');if(hDownload){const chart=hDownload.closest('.track-horizon'),svg=chart.querySelector('.horizon-chart-svg');hDownload.disabled=true;try{announce(await exportChart(svg,{title:chart.querySelector('#autonomy-horizon-title').textContent,cutoff:state.cutoff,filename:'ai-medicine-autonomy-horizon.png',note:chart.querySelector('.chart-takeaway').textContent}));}catch(error){announce('Image export failed: '+error.message);}finally{hDownload.disabled=false;}return;}
   const rangeButton=event.target.closest('[data-chart-range]');if(rangeButton){hover?.hide();state.ranges[rangeButton.dataset.rangeChart]=rangeButton.dataset.chartRange;render();shell.querySelector('[data-range-chart="'+rangeButton.dataset.rangeChart+'"][data-chart-range="'+rangeButton.dataset.chartRange+'"]')?.focus({preventScroll:true});return;}
   const download=event.target.closest('[data-chart-download]');if(download){const chart=download.closest('.overview,.track'),svg=chart.querySelector('.overview-scroll svg,.monitor-chart-svg');download.disabled=true;try{announce(await exportChart(svg,{title:chart.querySelector('h2').textContent,cutoff:state.cutoff,filename:'ai-medicine-'+download.dataset.chartDownload+'.png',note:chart.querySelector('.chart-takeaway').textContent}));}catch(error){announce('Image export failed: '+error.message);}finally{download.disabled=false;}return;}
   if(event.type==='click'&&Date.now()<suppressOverviewClickUntil&&event.target.closest('#overview .overview-scroll svg'))return;
@@ -257,15 +311,18 @@ async function action(event){
   if(zoom){toggleChartZoom(zoom.dataset.chartZoom);return;}
   const hit=event.target.closest('.monitor-point-hit');
   if(hit&&event.type==='click'&&event.pointerType==='mouse'){const card=hoverCard(hit,event);if(card){if(hit.dataset.monitorCluster){const ids=hit.dataset.monitorCluster.split(',');showCardSelection(ids,Math.max(0,ids.indexOf(card.id)));}else showMonitorPoint(card.id);return;}}
+  const horizonHit=event.target.closest('.horizon-point-hit');
+  if(horizonHit&&event.type==='click'&&event.pointerType==='mouse'){const card=hoverCard(horizonHit,event);if(card){if(horizonHit.dataset.horizonCluster){const ids=horizonHit.dataset.horizonCluster.split(',');showCardSelection(ids,Math.max(0,ids.indexOf(card.id)));}else showHorizonPoint(card.id);return;}}
   const choice=event.target.closest('[data-card-choice]');
   if(choice){showCardSelection((dialog.dataset.cardIds||'').split(','),Number(choice.dataset.cardChoice));return;}
   const storyTile=event.target.closest('.chart-stories [data-track-milestone]');
   if(storyTile){showLinkedMilestone(storyTile.dataset.trackMilestone,storyTile);return;}
-  for(const [attribute,handler] of [['data-monitor-cluster',showMonitorCluster],['data-monitor-point',showMonitorPoint],['data-observation-id',showMonitorPoint],['data-overview-cluster',showOverviewCluster],['data-overview-point',showOverviewPoint],['data-history-id',showHistory],['data-track-milestone',showTrackMilestone],['data-point-id',showMeasurement],['data-study-id',showStudy],['data-latest-card',showLatestCard]]){
+  for(const [attribute,handler] of [['data-horizon-cluster',showHorizonCluster],['data-horizon-point',showHorizonPoint],['data-monitor-cluster',showMonitorCluster],['data-monitor-point',showMonitorPoint],['data-observation-id',showMonitorPoint],['data-overview-cluster',showOverviewCluster],['data-overview-point',showOverviewPoint],['data-history-id',showHistory],['data-track-milestone',showTrackMilestone],['data-point-id',showMeasurement],['data-study-id',showStudy],['data-latest-card',showLatestCard]]){
     const target=event.target.closest('['+attribute+']');if(target){handler(target.getAttribute(attribute));return;}
   }
 }
 shell.addEventListener('click',action);
+shell.addEventListener('input',event=>{if(event.target?.id==='aeci-scenario-slider')updateAeciValue(event.target.value);});
 shell.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)&&event.target.closest('svg [role="button"]')){event.preventDefault();action(event);}});
 let lastScrubYear=null,touchScrub=null,suppressOverviewClickUntil=0;
 function updateOverviewCursor(svgX,yearText,statusText){
@@ -401,6 +458,16 @@ document.addEventListener('click',event=>{
 },true);
 
 function hoverCard(target,event){
+  if(target.matches('.horizon-point-hit')){
+    const ids=(target.dataset.horizonCluster||target.dataset.horizonPoint||'').split(',').filter(Boolean);
+    const box=target.getBoundingClientRect();
+    const px=Number.isFinite(event?.clientX)?event.clientX:box.left+box.width/2;
+    const py=Number.isFinite(event?.clientY)?event.clientY:box.top+box.height/2;
+    const points=[...(target.closest('.horizon-chart-svg')?.querySelectorAll('[data-horizon-id]')||[])].filter(p=>ids.includes(p.dataset.horizonId));
+    const nearest=points.map(p=>{const r=p.getBoundingClientRect();return {id:p.dataset.horizonId,d:(r.left+r.width/2-px)**2+(r.top+r.height/2-py)**2};}).sort((a,b)=>a.d-b.d)[0];
+    return horizonCard(nearest?.id||ids[0],getLanguage());
+  }
+  if(target.dataset.horizonPoint)return horizonCard(target.dataset.horizonPoint,getLanguage());
   let id=target.dataset.observationId||target.dataset.monitorPoint||target.dataset.pointId||target.dataset.overviewPoint||target.dataset.trackMilestone||target.dataset.studyId||target.dataset.historyId||target.dataset.latestCard;
   if(target.matches('.monitor-point-hit')){
     const ids=(target.dataset.monitorCluster||target.dataset.monitorPoint||'').split(',');
@@ -420,6 +487,7 @@ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);
 function chooseLanguage(value,persist=true){
   setLanguage(value);document.documentElement.lang=getLanguage();
   $('#interesting-news').innerHTML=renderNewsSidebar(getLanguage(), dashboardNews);
+  refreshTaskHorizon();
   document.querySelectorAll('[data-language]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===getLanguage())));
   if(persist){try{preferenceStorage?.setItem('digital-health-language',getLanguage());}catch{}const url=new URL(location.href);url.searchParams.set('lang',getLanguage());history.replaceState(null,'',url);}
   applyLanguage(document);

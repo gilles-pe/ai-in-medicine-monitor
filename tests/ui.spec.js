@@ -331,3 +331,62 @@ test('Direct card link auto-opens card, syncs card-top OG metadata, copies link 
  await page.keyboard.press('Escape');await expect(card).not.toBeVisible();
  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content','Digital Health & AI in Medicine | Gilles Penning');
 });
+
+test('Autonomous Task Horizon extends Workflows cleanly across thresholds, missing 80% data, AECI scenario, EN/DE and mobile viewports',async({page})=>{
+  const horizon=page.locator('#chart-autonomy-horizon');
+  await expect(horizon).toBeVisible();
+  await expect(horizon.locator('.horizon-scope-badge')).toContainText('General AI / software-oriented benchmark — not clinical validation');
+  await expect(horizon.locator('.horizon-aeci-explorer')).not.toHaveAttribute('open','');
+  await expect(horizon.locator('.horizon-data-table')).not.toHaveAttribute('open','');
+
+  await horizon.locator('[data-horizon-threshold="80"]').click();
+  await expect(horizon.locator('[data-horizon-threshold="80"]')).toHaveAttribute('aria-pressed','true');
+  await expect(horizon.locator('.horizon-missing-pin')).toHaveCount(15);
+  await expect(horizon.locator('.horizon-missing-banner')).toContainText('no published 80% time horizon (not interpolated)');
+
+  await horizon.locator('.horizon-point-hit[data-horizon-point*="p80_missing"], .horizon-point-hit[data-horizon-cluster*="p80_missing"]').first().click();
+  const dialog=page.locator('#detail-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('80% time horizon: Not reported');
+  await expect(dialog).toContainText('AI execution time: Not reported');
+  await page.keyboard.press('Escape');
+
+  await horizon.locator('[data-horizon-threshold="both"]').click();
+  await horizon.locator('[data-horizon-trend]').click();
+  await expect(horizon.locator('[data-horizon-trend]')).toHaveAttribute('aria-pressed','true');
+  await expect(horizon.locator('.horizon-trend-line').first()).toBeVisible();
+  await horizon.locator('[data-horizon-range="1y"]').click();
+  await expect(horizon.locator('.horizon-scale-note')).toHaveText('Zoomed Y-scale');
+  await horizon.locator('[data-horizon-range="all"]').click();
+  await horizon.locator('[data-horizon-zoom="autonomy-horizon"]').click();
+  await expect(horizon).toHaveClass(/is-zoomed/);
+  const pending=page.waitForEvent('download');
+  await horizon.locator('[data-horizon-download="autonomy-horizon"]').click();
+  const {download,bytes}=await bytesOf(pending);
+  expect(download.suggestedFilename()).toBe('ai-medicine-autonomy-horizon.png');
+  expect(bytes.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
+  await page.keyboard.press('Escape');
+  await expect(horizon).not.toHaveClass(/is-zoomed/);
+
+  await horizon.locator('.horizon-aeci-explorer>summary').click();
+  await expect(horizon.locator('#aeci-scenario-readout')).toContainText('AECI 186: ~1 week');
+  await expect(horizon.locator('#aeci-scenario-readout')).toContainText('Human-equivalent task duration, not AI runtime');
+  await horizon.locator('[data-aeci-preset="300"]').click();
+  await expect(horizon.locator('#aeci-scenario-readout')).toContainText('AECI 300: >100,000 years (theoretical extrapolation)');
+
+  await page.locator('#menu-button').click();
+  await page.locator('#site-menu [data-language="de"]').click();
+  await expect(horizon.locator('.horizon-scope-badge')).toContainText('Allgemeiner KI-/Software-Benchmark — keine klinische Validierung');
+  await expect(horizon.locator('#aeci-scenario-readout')).toContainText('AECI 300: >100.000 Jahre (theoretische Extrapolation)');
+
+  for(const width of [320,375,390,768,1280]){
+    await page.setViewportSize({width,height:844});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({width:320,height:844});
+  await page.clock.runFor(200);
+  const hits=await horizon.locator('.horizon-point-hit').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,l:r.left,r:r.right};}));
+  expect(hits.length).toBeGreaterThan(0);
+  for(const t of hits){expect(t.w).toBeGreaterThanOrEqual(44);expect(t.h).toBeGreaterThanOrEqual(44);expect(t.l).toBeGreaterThanOrEqual(0);expect(t.r).toBeLessThanOrEqual(320);}
+});
+

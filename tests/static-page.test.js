@@ -66,7 +66,8 @@ test('structured data names the person without an employer and links companion W
 
 test('the prerendered home page is crawlable without a font host and includes SEO basics', async () => {
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.equal((html.match(/<figure\b/g) || []).length, 4);
+  assert.equal((html.match(/<figure\b/g) || []).length, 5);
+  assert.match(html, /id="chart-autonomy-horizon"/);
   assert.match(html, /id="editorial-check"/);
   assert.match(html, /datetime="2026-12-01"/);
   assert.doesNotMatch(html, /fonts\.googleapis\.com/);

@@ -150,3 +150,9 @@ Release verification for the responsive-density/table-order update: source 5ec86
 ## 16 November 2026 - domain migration
 - [x] Move AI monitor canonical, social, sitemap and RSS addresses to ai.gillespenning.com.
 - [x] Verify DNS propagation, GitHub Pages HTTPS certificate and the live site after deployment.
+
+## 11 December 2026 - Autonomous Task Horizon prototype (`gilles-pe/agent-board#10`)
+- [x] Build interactive prototype (`data/task-horizons.json`, `lib/task-horizon.js`) under Autonomous Workflows without altering `data/monitor-data.json` medical scores/frontiers.
+- [ ] Owner review (Gilles): approve placement (`#chart-autonomy-horizon` companion section below `#chart-autonomy` vs inside a taller relaxed `#chart-autonomy` card), whether to include TH2 Verifiable inside the default view, and production promotion.
+- [ ] Monitor primary METR/clinical literature for any empirical healthcare task-horizon benchmark matching human reference durations.
+
