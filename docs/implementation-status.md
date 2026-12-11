@@ -442,4 +442,4 @@ Release validation: the initial CI run identified two stale test fixtures (125 c
 
 - Bilingualer Kommentar mit [Originalthread auf Bluesky](https://bsky.app/profile/gillespe.bsky.social/post/3n4f4yeg2g22o) und Originalgrafik aus dem zweiten Post. Das Publikationsdatum stammt aus dem Thread.
 - Der Beitrag erscheint im News-Archiv. Der Renderer lässt Einträge mit `archiveOnly: true` in der Startseitenvorschau und im RSS-Feed aus.
-- Die News-Tests prüfen die Platzierung in beiden Sprachfassungen sowie die vier Vorschauplätze auf der Startseite. GitHub Pages veröffentlicht den statischen Build nach dem Push auf `main`.
+- Acht News-Tests bestanden. Sie prüfen unter anderem die Platzierung in beiden Sprachfassungen und die vier Vorschauplätze auf der Startseite. Der erste Pages-Lauf hat eine fest hinterlegte Datumserwartung in `tests/share.test.js` gemeldet. Die Datumserwartung und das statische Markup verwenden jetzt den 11. Dezember 2026.
