@@ -444,3 +444,7 @@ Release validation: the initial CI run identified two stale test fixtures (125 c
 - Der Beitrag erscheint im News-Archiv. Der Renderer lässt Einträge mit `archiveOnly: true` in der Startseitenvorschau und im RSS-Feed aus.
 - Acht News-Tests bestanden. Sie prüfen unter anderem die Platzierung in beiden Sprachfassungen und die vier Vorschauplätze auf der Startseite. Der erste Pages-Lauf hat eine fest hinterlegte Datumserwartung in `tests/share.test.js` gemeldet. Die Datumserwartung und das statische Markup verwenden jetzt den 11. Dezember 2026.
 - Die Live-Prüfung zeigte, dass zwischengespeicherte Browserdaten den neuen Eintrag beim Wechsel in die deutsche Sprachfassung verdrängen konnten. Der veröffentlichte Build verwendet jetzt versionsgebundene URLs für das Archivmodul und seine Daten.
+
+### Ergänzung am 11. Dezember 2026
+
+- Gilles hat die Startseitenvorschau ebenfalls freigegeben. Der gemeinsame Eintrag erscheint nach Datum zuerst auf der Startseite und im Archiv. Beide Seiten laden im veröffentlichten Build dieselbe versionierte News-Datei.

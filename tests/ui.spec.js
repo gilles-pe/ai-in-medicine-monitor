@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {createHash} from 'node:crypto';
 import {updatedLabel} from '../lib/site-meta.js';
+import {orderedNews} from '../lib/news.js';
 async function bytesOf(pending){const download=await pending,stream=await download.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);return {download,bytes:Buffer.concat(chunks)};}
 function zipFiles(bytes){const files={};let o=0;while(bytes.readUInt32LE(o)===0x04034b50){expect(bytes.readUInt16LE(o+8)).toBe(0);const size=bytes.readUInt32LE(o+18),names=bytes.readUInt16LE(o+26),extra=bytes.readUInt16LE(o+28),start=o+30+names+extra;files[bytes.subarray(o+30,o+30+names).toString()]=bytes.subarray(start,start+size);o=start+size;}return files;}
 async function date(page,value){await page.goto('./?cutoff='+value);await expect(page.locator('html')).toHaveAttribute('data-app-state','ready');}
@@ -186,7 +187,11 @@ test('German dynamic summaries and AMIE clinical card retain exact evidence',asy
 });
 
 test('news previews expand and archive shares navigation and menu',async({page})=>{
- const first=page.locator('.news-fold').first();await expect(first).not.toHaveAttribute('open','');await first.locator('summary').click();await expect(first.locator('.news-meta-row')).toBeVisible();
+ const latest=page.locator('#interesting-news .news-card-item').first();
+ const newest=orderedNews().find(item=>!item.archiveOnly);
+ await expect(latest).toHaveAttribute('id','news-'+newest.id);
+ await expect(latest.locator('h3 a')).toHaveAttribute('href',newest.sources[0].url);
+ const first=latest.locator('.news-fold');await expect(first).not.toHaveAttribute('open','');await first.locator('summary').click();await expect(first.locator('.news-meta-row')).toBeVisible();
  await page.locator('#section-nav').getByRole('link',{name:'News',exact:true}).click();await expect(page).toHaveURL(/news\/\?lang=en/);await expect(page.locator('#news-title')).toHaveText('Chronological News');await expect(page.locator('#news-back')).toHaveText('← Back to medical AI dashboard');await expect(page.locator('#news-reading-key,#news-order')).toHaveCount(0);
  await page.locator('#menu-button').click();await expect(page.locator('#site-menu')).toBeVisible();await page.locator('[data-language="de"]').click();await expect(page.locator('#news-title')).toHaveText('Chronologische News');await page.keyboard.press('Escape');
  await expect(page.locator('#news-items .news-card-item')).not.toHaveCount(0);await expect(page.locator('#section-nav .quiet-social a').first()).toHaveText('Substack');await expect(page.locator('#section-nav .quiet-social a').first()).toHaveAttribute('href','https://substack.com/@medtechsignal');await expect(page.locator('#news-items details,#news-items summary')).toHaveCount(0);await expect(page.locator('#news-items .news-meta-row').first()).toBeVisible();
@@ -195,9 +200,9 @@ test('news previews expand and archive shares navigation and menu',async({page})
 test('news chart link keeps the pulsing MAI-DxO milestone beside its evidence card',async({page})=>{
   await page.setViewportSize({width:1280,height:900});
   await page.clock.setFixedTime(new Date('2026-10-31T06:30:00Z'));
-  await page.goto('./?cutoff=2026-10-31&lang=en');
-  const link=page.locator('#news-ai-diagnosis-doctor-choice .news-chart-link');
-  await expect(link).toHaveAttribute('href','./?lang=en#track-milestone-lower-mai-dxo-2026');
+  await page.goto('./news/?lang=en');
+  const link=page.locator('#ai-diagnosis-doctor-choice .news-chart-link');
+  await expect(link).toHaveAttribute('href','../?lang=en#track-milestone-lower-mai-dxo-2026');
   await link.click();
   await expect(page).toHaveURL(/\/share\/lower-mai-dxo-2026\/$/);
   const marker=page.locator('#track-milestone-lower-mai-dxo-2026'),card=page.locator('.linked-milestone-card');

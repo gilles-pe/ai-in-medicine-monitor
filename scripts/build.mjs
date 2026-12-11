@@ -29,16 +29,23 @@ await writeFile(path.join(output, 'site.css'), css);
 const stylesheet = 'site.' + createHash('sha256').update(css).digest('hex').slice(0,12) + '.css';
 await writeFile(path.join(output, stylesheet), css);
 
-// Keep the translated archive and the prerendered page on the same release of the feed.
+// Keep both news views and their prerendered HTML on the same release of the feed.
 const newsData = await readFile(path.join(output, 'data/news.json'));
 const newsModule = await readFile(path.join(output, 'news/news.js'), 'utf8');
+const homeModule = await readFile(path.join(output, 'app.js'), 'utf8');
 const newsVersion = createHash('sha256').update(newsData).update(newsModule).digest('hex').slice(0, 12);
 const newsFeed = 'news.' + newsVersion + '.json';
 const newsEntry = 'news.' + newsVersion + '.js';
+const homeVersion = createHash('sha256').update(newsVersion).update(homeModule).digest('hex').slice(0, 12);
+const homeEntry = 'app.' + homeVersion + '.js';
 await writeFile(path.join(output, 'data', newsFeed), newsData);
 await writeFile(
   path.join(output, 'news', newsEntry),
   newsModule.replace("'../data/news.json'", "'../data/" + newsFeed + "'"),
+);
+await writeFile(
+  path.join(output, homeEntry),
+  homeModule.replace("'./data/news.json'", "'./data/" + newsFeed + "'"),
 );
 // Above-the-fold rules so the introduction can paint without waiting for site.css.
 // The full sheet then applies without blocking first paint. Keep the native
@@ -53,7 +60,9 @@ for (const file of ['index.html', 'news/index.html']) {
   const asyncCss = '<style>' + criticalCss + '</style>\n  <link rel="stylesheet" href="' + prefix + stylesheet + '" media="print" onload="this.media=\'all\'">\n  <noscript><link rel="stylesheet" href="' + prefix + stylesheet + '"></noscript>';
   html = html.replace(block, asyncCss);
   if (file === 'index.html') {
-    if (!html.includes('<script type="module" src="./app.js"></script>')) throw new Error('Home module missing');
+    const homeScript = '<script type="module" src="./app.js"></script>';
+    if (!html.includes(homeScript)) throw new Error('Home module missing');
+    html = html.replace(homeScript, '<script type="module" src="./' + homeEntry + '"></script>');
   } else {
     const newsScript = '<script type="module" src="./news.js"></script>';
     if (!html.includes(newsScript)) throw new Error('News archive module missing');

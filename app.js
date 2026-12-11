@@ -1,7 +1,7 @@
 import {exportChart} from './lib/chart-export.js';
 import { feedbackUrl } from './lib/navigation.js';
 import { nearbyEvidenceIds } from './lib/chart-interactions.js';
-import { renderNewsSidebar } from './lib/news.js';
+import { orderedNews, renderNewsSidebar } from './lib/news.js';
 import { applyLanguage, getLanguage, setLanguage, preferredLanguage, translateText } from './lib/i18n.js';
 import { monitorData } from './lib/monitor-data.js';
 import { buildTrackSeries } from './lib/monitor-series.js';
@@ -18,6 +18,7 @@ import { renderPreviewSection, renderStudyButtons, renderTrackSection, renderSou
 import { updatedMarkup } from './lib/site-meta.js';
 import { filterMeasurements, latestByModel, escapeHtml as e } from './lib/selectors.js';
 
+const dashboardNews = orderedNews(newsData.items);
 const $=selector=>document.querySelector(selector);
 const shell=$('#top'),content=$('#content'),dialog=$('#detail-dialog');
 let preferenceStorage;try{preferenceStorage=window.localStorage;}catch{}
@@ -418,7 +419,7 @@ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);
 // UI language changes preserve the active chart, cutoff, model and open details.
 function chooseLanguage(value,persist=true){
   setLanguage(value);document.documentElement.lang=getLanguage();
-  $('#interesting-news').innerHTML=renderNewsSidebar(getLanguage());
+  $('#interesting-news').innerHTML=renderNewsSidebar(getLanguage(), dashboardNews);
   document.querySelectorAll('[data-language]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===getLanguage())));
   if(persist){try{preferenceStorage?.setItem('digital-health-language',getLanguage());}catch{}const url=new URL(location.href);url.searchParams.set('lang',getLanguage());history.replaceState(null,'',url);}
   applyLanguage(document);

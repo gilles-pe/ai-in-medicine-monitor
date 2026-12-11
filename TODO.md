@@ -4,7 +4,7 @@ The original phase 3 acceptance remains partly open. Current feature behavior is
 
 ## 11 December 2026
 
-- [x] Add the approved autonomous AI research commentary to the News archive only.
+- [x] Add the approved autonomous AI research commentary to the homepage preview and News archive.
 
 ## 1 December 2026
 

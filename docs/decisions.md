@@ -146,4 +146,6 @@ Owner explicitly approved the proposed bilingual timeline milestone, with separa
 
 ## 11 December 2026 - autonomous AI research commentary
 
-Gilles approved adding his 11 December commentary to the News archive only. The bilingual post entry links to the verified [Bluesky thread](https://bsky.app/profile/gillespe.bsky.social/post/3n4f4yeg2g22o) and uses the graphic from its second post. The entry presents the projections and the discussion of recent mathematics results as commentary.
+Gilles’s 11 December commentary was first published in the News archive. The bilingual post entry links to the verified [Bluesky thread](https://bsky.app/profile/gillespe.bsky.social/post/3n4f4yeg2g22o) and uses the graphic from its second post. The entry presents the projections and the discussion of recent mathematics results as commentary.
+
+11 December 2026 - Gilles clarified that the same entry should also appear in the homepage news preview. Use the existing shared news record and retain its original publication date and source.

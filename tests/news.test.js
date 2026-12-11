@@ -37,20 +37,32 @@ test('dashboard has four recent stories and All opens the full translated archiv
   assert.match(archive, /id="news-year-2026"/);
 });
 
-test('archive-only news appears in the archive and leaves all four dashboard slots available', () => {
-  const item = orderedNews().find(({ id }) => id === 'ai-progress-autonomous-research');
-  assert.equal(item.archiveOnly, true);
+test('AI progress commentary leads both views with its Bluesky link and graphic', () => {
+  const items = orderedNews();
+  const item = items.find(({ id }) => id === 'ai-progress-autonomous-research');
+  assert.ok(item);
+  assert.notEqual(item.archiveOnly, true);
+  const itemsAtPublication = [item, ...items.filter(other => other.date < item.date)];
   for (const locale of ['en', 'de']) {
-    const home = renderNewsSidebar(locale);
-    const archive = renderNewsArchive(locale);
-    assert.ok(archive.includes('id="' + item.id + '"'));
-    assert.ok(archive.includes(item.title[locale]));
-    assert.ok(archive.includes(item.sources[0].url));
-    assert.ok(archive.includes(item.thumbnail.url));
-    assert.ok(!home.includes(item.id));
-    assert.equal((home.match(/<li>/g) ?? []).length, 4);
+    const home = renderNewsSidebar(locale, itemsAtPublication);
+    const archive = renderNewsArchive(locale, itemsAtPublication);
+    assert.equal(home.match(/<article id="([^"]+)"/)?.[1], 'news-' + item.id);
+    assert.equal(archive.match(/<article id="([^"]+)"/)?.[1], item.id);
+    for (const view of [home, archive]) {
+      assert.ok(view.includes(item.title[locale]));
+      assert.ok(view.includes(item.sources[0].url));
+      assert.ok(view.includes(item.thumbnail.url));
+    }
   }
-  assert.ok(!renderNewsRss().includes(item.id));
+});
+
+test('archive-only stories stay outside the dashboard preview and RSS', () => {
+  const available = orderedNews();
+  const archiveOnly = { ...available[0], id: 'archive-only-fixture', archiveOnly: true };
+  const items = [archiveOnly, ...available];
+  assert.ok(renderNewsArchive('en', items).includes(archiveOnly.id));
+  assert.equal(renderNewsSidebar('en', items), renderNewsSidebar('en', available));
+  assert.equal(renderNewsRss(items), renderNewsRss(available));
 });
 
 test('every Substack story has a star and original links carry named platform icons', () => {
@@ -72,7 +84,8 @@ test('verified original metadata overrides translated-headline heuristics',()=>{
 });
 
 test('linked diagnosis news opens its exact chart milestone in both languages',()=>{
-  const home=renderNewsSidebar('en');
+  const item=orderedNews().find(({ id })=>id==='ai-diagnosis-doctor-choice');
+  const home=renderNewsSidebar('en', [item]);
   const archive=renderNewsArchive('de');
   assert.match(home, /id="news-ai-diagnosis-doctor-choice"[\s\S]*?href="\.\/\?lang=en#track-milestone-lower-mai-dxo-2026"/);
   assert.match(archive, /id="ai-diagnosis-doctor-choice"[\s\S]*?href="\.\.\/\?lang=de#track-milestone-lower-mai-dxo-2026"/);
