@@ -28,6 +28,18 @@ await writeFile(path.join(output, 'site.css'), css);
 // Returning visitors must not reuse a previous release's cached layout.
 const stylesheet = 'site.' + createHash('sha256').update(css).digest('hex').slice(0,12) + '.css';
 await writeFile(path.join(output, stylesheet), css);
+
+// Keep the translated archive and the prerendered page on the same release of the feed.
+const newsData = await readFile(path.join(output, 'data/news.json'));
+const newsModule = await readFile(path.join(output, 'news/news.js'), 'utf8');
+const newsVersion = createHash('sha256').update(newsData).update(newsModule).digest('hex').slice(0, 12);
+const newsFeed = 'news.' + newsVersion + '.json';
+const newsEntry = 'news.' + newsVersion + '.js';
+await writeFile(path.join(output, 'data', newsFeed), newsData);
+await writeFile(
+  path.join(output, 'news', newsEntry),
+  newsModule.replace("'../data/news.json'", "'../data/" + newsFeed + "'"),
+);
 // Above-the-fold rules so the introduction can paint without waiting for site.css.
 // The full sheet then applies without blocking first paint. Keep the native
 // module entry point: interactive behavior must also run in the published build.
@@ -42,6 +54,10 @@ for (const file of ['index.html', 'news/index.html']) {
   html = html.replace(block, asyncCss);
   if (file === 'index.html') {
     if (!html.includes('<script type="module" src="./app.js"></script>')) throw new Error('Home module missing');
+  } else {
+    const newsScript = '<script type="module" src="./news.js"></script>';
+    if (!html.includes(newsScript)) throw new Error('News archive module missing');
+    html = html.replace(newsScript, '<script type="module" src="./' + newsEntry + '"></script>');
   }
   await writeFile(filename, html);
 }

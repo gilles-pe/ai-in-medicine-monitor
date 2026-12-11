@@ -1,8 +1,10 @@
-import { newsCopy, renderNewsArchive } from '../lib/news.js';
+import { newsCopy, orderedNews, renderNewsArchive } from '../lib/news.js';
 import { preferredLanguage } from '../lib/i18n.js';
 import { shareUrlFor, shareMetaForItem, findShareItem } from '../lib/share.js';
 import { monitorData } from '../lib/monitor-data.js';
 import newsData from '../data/news.json' with { type: 'json' };
+
+const archiveItems = orderedNews(newsData.items);
 
 let storage;
 try { storage = window.localStorage; } catch {}
@@ -39,7 +41,7 @@ function render(locale, persist = false) {
   document.querySelector('#news-follow').textContent = copy.follow + ' ↗';
   document.querySelector('.skip-link').textContent = locale === 'de' ? 'Zum Inhalt' : 'Skip to content';
   document.querySelector('.language-switch').setAttribute('aria-label', locale === 'de' ? 'Sprache' : 'Language');
-  document.querySelector('#news-items').innerHTML = renderNewsArchive(locale);
+  document.querySelector('#news-items').innerHTML = renderNewsArchive(locale, archiveItems);
   document.querySelectorAll('[data-news-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.newsLanguage === locale)));
   updateNewsShareMeta();
   if (persist) {

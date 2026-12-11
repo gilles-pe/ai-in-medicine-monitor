@@ -54,6 +54,11 @@ for (const name of ['favicon.ico','favicon-16.png','favicon-32.png','favicon-48.
 const home = await readFile(path.join(root, 'index.html'), 'utf8');
 assert.match(home, /href="\.\/favicon\.ico\?v=20261120"/);
 assert.match(home, /rel="apple-touch-icon"/);
+const news = await readFile(path.join(root, 'news/index.html'), 'utf8');
+const newsEntry = news.match(/src="\.\/(news\.([a-f0-9]{12})\.js)"/);
+assert.ok(newsEntry, 'News archive must use a versioned module');
+const archiveModule = await readFile(path.join(root, 'news', newsEntry[1]), 'utf8');
+assert.ok(archiveModule.includes("'../data/news." + newsEntry[2] + ".json'"), 'Archive module and news data must use the same release version');
 const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
 const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
 assert.match(robots, new RegExp('Sitemap: ' + CANONICAL.replace(/[.]/g, '\\.') + 'sitemap\\.xml'));
