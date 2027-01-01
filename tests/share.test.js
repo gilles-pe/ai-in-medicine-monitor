@@ -36,8 +36,8 @@ test('card-top SVG and OG meta omit site/author banner and focus on the top sect
 
     const html = renderShareHtml(item);
     const idSeg = encodeURIComponent(item.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    assert.match(html, new RegExp(`rel="canonical" href="https://ai\\.gillespenning\\.com/share/${idSeg}/"`));
-    assert.match(html, new RegExp(`property="og:url" content="https://ai\\.gillespenning\\.com/share/${idSeg}/"`));
+    assert.match(html, new RegExp(`rel="canonical" href="https://aimedmonitor\\.com/share/${idSeg}/"`));
+    assert.match(html, new RegExp(`property="og:url" content="https://aimedmonitor\\.com/share/${idSeg}/"`));
     assert.match(html, /property="og:image:width" content="1200"/);
     assert.match(html, /property="og:image:height" content="630"/);
     assert.match(html, /name="twitter:card" content="summary_large_image"/);
@@ -69,16 +69,16 @@ test('latestDataPoints stays newest-first, respects cutoffs and uses non-collidi
 });
 
 test('academic editorial layout keeps Latest above News, collapsed milestones and single Last updated date', async () => {
-  assert.equal(UPDATED_AT, '2026-12-11');
+  assert.equal(UPDATED_AT, '2027-01-01');
   assert.equal(reviewedMarkup('2026-11-02'), 'Last reviewed <time datetime="2026-11-02">2 Nov 2026</time>');
-  assert.equal(updatedMarkup(), 'Last updated <time datetime="2026-12-11">11 Dec 2026</time>');
+  assert.equal(updatedMarkup(), 'Last updated <time datetime="2027-01-01">1 Jan 2027</time>');
 
   const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(home, /source-sans-3-latin\.woff2/);
   assert.match(home, /source-serif-4-latin\.woff2/);
   assert.match(home, /<details class="chart-data-table"><summary>Overview<\/summary>/);
   assert.match(home, /<details class="overview-milestone-strip" id="overview-milestone-strip" aria-label="Milestones"><summary class="overview-milestone-head"><span class="overview-milestone-title">Milestones<\/span>/);
-  assert.match(home, /id="editorial-check"[\s\S]*?Last updated <time datetime="2026-12-11">11 Dec 2026<\/time>/);
+  assert.match(home, /id="editorial-check"[\s\S]*?Last updated <time datetime="2027-01-01">1 Jan 2027<\/time>/);
   assert.doesNotMatch(home, /id="site-updated"|Last reviewed/);
   assert.ok(home.indexOf('id="latest-data-points"') < home.indexOf('id="interesting-news"'));
 });
