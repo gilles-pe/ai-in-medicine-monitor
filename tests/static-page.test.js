@@ -56,7 +56,7 @@ test('structured data names the person without an employer and links companion W
     'https://medtechsignal.substack.com/',
     'https://gillespenning.com/',
   ]);
-  assert.equal(website.author['@id'], 'https://ai.gillespenning.com/#person');
+  assert.equal(website.author['@id'], 'https://aimedmonitor.com/#person');
   assert.deepEqual(website.inLanguage, ['en', 'de']);
   assert.equal(website.isRelatedTo.url, 'https://wimmelbild.gillespenning.com/');
   assert.ok(page.relatedLink.includes('https://wimmelbild.gillespenning.com/'));
@@ -70,18 +70,18 @@ test('the prerendered home page is crawlable without a font host and includes SE
   assert.match(html, /id="editorial-check"/);
   assert.match(html, /datetime="2026-12-01"/);
   assert.doesNotMatch(html, /fonts\.googleapis\.com/);
-  assert.match(html, /rel="canonical" href="https:\/\/ai\.gillespenning\.com\/"/);
-  assert.match(html, /rel="alternate" hreflang="en" href="https:\/\/ai\.gillespenning\.com\/"/);
-  assert.match(html, /rel="alternate" hreflang="x-default" href="https:\/\/ai\.gillespenning\.com\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/aimedmonitor\.com\/"/);
+  assert.match(html, /rel="alternate" hreflang="en" href="https:\/\/aimedmonitor\.com\/"/);
+  assert.match(html, /rel="alternate" hreflang="x-default" href="https:\/\/aimedmonitor\.com\/"/);
   assert.match(html, /property="og:locale:alternate" content="de_DE"/);
   assert.match(html, /name="twitter:image:alt"/);
   assert.match(html, /data-href-en="https:\/\/wimmelbild\.gillespenning\.com\/en\/"/);
   assert.match(html, /data-href-de="https:\/\/wimmelbild\.gillespenning\.com\/"/);
-  assert.match(html, /src="https:\/\/cloud\.umami\.is\/script\.js" data-website-id="5af25f91-45a9-45ba-b36c-5668b4ccfb00" data-domains="gillespenning\.com,ai\.gillespenning\.com,wimmelbild\.gillespenning\.com"/);
+  assert.match(html, /src="https:\/\/cloud\.umami\.is\/script\.js" data-website-id="5af25f91-45a9-45ba-b36c-5668b4ccfb00" data-domains="gillespenning\.com,aimedmonitor\.com,wimmelbild\.gillespenning\.com"/);
   assert.doesNotMatch(html, /worksFor/);
 
   const llms = await readFile(new URL('../llms.txt', import.meta.url), 'utf8');
-  assert.match(llms, /https:\/\/ai\.gillespenning\.com\//);
+  assert.match(llms, /https:\/\/aimedmonitor\.com\//);
   assert.match(llms, /https:\/\/wimmelbild\.gillespenning\.com\//);
 });
 
