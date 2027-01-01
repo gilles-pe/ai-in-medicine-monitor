@@ -14,7 +14,7 @@
 Version: 1.0 | 20 November 2026 | AI-ready specification
 
 ## 0. Scope and status
-Applies to `gillespenning.com`, `ai.gillespenning.com`, and `wimmelbild.gillespenning.com`, including future webpages, charts, presentations, generated images, editorial graphics and Three.js scenes. This is a **proposed shared design contract derived from the current GitHub code**, not an assertion that all projects already implement every proposed token. Existing assets, layouts, evidence and interactions are not to be replaced automatically.
+Applies to `gillespenning.com`, `aimedmonitor.com` (formerly `ai.gillespenning.com`), and `wimmelbild.gillespenning.com`, including future webpages, charts, presentations, generated images, editorial graphics and Three.js scenes. This is a **proposed shared design contract derived from the current GitHub code**, not an assertion that all projects already implement every proposed token. Existing assets, layouts, evidence and interactions are not to be replaced automatically.
 
 Source-of-truth repos (default branch `main` as inspected 20 November 2026):
 - https://github.com/gilles-pe/gillespenningcom - `DESIGN.md`, `AGENTS.md`, `src/tokens.css`, `src/scene.js`, `src/style.css`
