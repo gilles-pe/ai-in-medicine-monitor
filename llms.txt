@@ -2,14 +2,14 @@
 
 > Digital health and AI in medicine: milestones, benchmarks and original studies.
 
-Published by Gilles Penning (https://gillespenning.com/). Last evidence review: 2026-12-04. Last site update: 2026-12-04.
+Published by Gilles Penning (https://gillespenning.com/). Last evidence review: 2026-12-04. Last site update: 2027-01-01.
 
 ## Key pages
-- [AI in Medicine Monitor](https://ai.gillespenning.com/): Benchmarks, milestones and original studies across medical knowledge, clinical assistance and autonomous workflows (EN/DE).
-- [Chronological News](https://ai.gillespenning.com/news/): Posts and articles on AI, medicine and healthcare.
-- [RSS Feed](https://ai.gillespenning.com/rss.xml): Chronological news feed.
-- [Portable Monitor Data](https://ai.gillespenning.com/data/monitor-data.json): Structured JSON dataset of benchmarks, studies, sources and evidence classifications.
-- [Evidence Standard](https://ai.gillespenning.com/MONITOR_STANDARD.md): Editorial, frontier and source-verification rules.
+- [AI in Medicine Monitor](https://aimedmonitor.com/): Benchmarks, milestones and original studies across medical knowledge, clinical assistance and autonomous workflows (EN/DE).
+- [Chronological News](https://aimedmonitor.com/news/): Posts and articles on AI, medicine and healthcare.
+- [RSS Feed](https://aimedmonitor.com/rss.xml): Chronological news feed.
+- [Portable Monitor Data](https://aimedmonitor.com/data/monitor-data.json): Structured JSON dataset of benchmarks, studies, sources and evidence classifications.
+- [Evidence Standard](https://aimedmonitor.com/MONITOR_STANDARD.md): Editorial, frontier and source-verification rules.
 
 ## Companion projects
 - [AI in Medicine Wimmelbook (EN)](https://wimmelbild.gillespenning.com/en/): Interactive illustrated exploration of AI in medicine.
