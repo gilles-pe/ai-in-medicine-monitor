@@ -448,3 +448,8 @@ Release validation: the initial CI run identified two stale test fixtures (125 c
 ### Ergänzung am 11. Dezember 2026
 
 - Gilles hat die Startseitenvorschau ebenfalls freigegeben. Der gemeinsame Eintrag erscheint nach Datum zuerst auf der Startseite und im Archiv. Beide Seiten laden im veröffentlichten Build dieselbe versionierte News-Datei.
+
+
+## 1 January 2027 - new public domain
+
+Owner approved migration to `https://aimedmonitor.com/`. Verified ownership in GitHub; IONOS apex A records point to GitHub Pages, with www CNAME and legacy HTTPS forwarding enabled. GitHub DNS check succeeded and HTTPS was enforced. Browser verified the new homepage and a legacy `/news/?lang=en` URL redirecting to the same path and query on the new domain. Update canonical, social, analytics allowlist, sitemap, RSS links (retain GUIDs), exported chart branding, and verification checks. Site update date changes; research data and review dates do not. Full publication workflow and Google Search Console migration remain to be verified.
