@@ -5,15 +5,15 @@ import { findShareItem } from '../lib/share.js';
 import { readFile } from 'node:fs/promises';
 
 test('an opened data point shows its share endpoint, resolved against the app root', () => {
-  assert.equal(shareAddressPath('lower-mai-dxo-2026', 'https://ai.gillespenning.com/?lang=en#x'), '/share/lower-mai-dxo-2026/');
-  assert.equal(shareAddressPath('lower-mai-dxo-2026', 'https://ai.gillespenning.com/share/other/'), '/share/lower-mai-dxo-2026/');
+  assert.equal(shareAddressPath('lower-mai-dxo-2026', 'https://aimedmonitor.com/?lang=en#x'), '/share/lower-mai-dxo-2026/');
+  assert.equal(shareAddressPath('lower-mai-dxo-2026', 'https://aimedmonitor.com/share/other/'), '/share/lower-mai-dxo-2026/');
   assert.equal(shareAddressPath('a', 'https://gilles-pe.github.io/ai-in-medicine-monitor/?cutoff=2026-01-01'), '/ai-in-medicine-monitor/share/a/');
 });
 
 test('appRootUrl strips the share path and keeps search/hash only on request', () => {
-  const href = 'https://ai.gillespenning.com/share/x/?cutoff=2026-01-01#charts';
-  assert.equal(appRootUrl(href), 'https://ai.gillespenning.com/');
-  assert.equal(appRootUrl(href, { keepSearch: true }), 'https://ai.gillespenning.com/?cutoff=2026-01-01');
+  const href = 'https://aimedmonitor.com/share/x/?cutoff=2026-01-01#charts';
+  assert.equal(appRootUrl(href), 'https://aimedmonitor.com/');
+  assert.equal(appRootUrl(href, { keepSearch: true }), 'https://aimedmonitor.com/?cutoff=2026-01-01');
   assert.equal(isSharePath('/share/x/'), true);
   assert.equal(isSharePath('/news/'), false);
 });
