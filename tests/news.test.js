@@ -103,3 +103,13 @@ test('structured data: datePublished has time and zone, author has url', () => {
     assert.equal(item.author.url, 'https://gillespenning.com/');
   }
 });
+
+
+test('RSS follows the new canonical origin but retains legacy GUIDs', () => {
+  const items = orderedNews().filter(item => !item.archiveOnly);
+  assert.ok(items.length > 0);
+  const item = items[0];
+  const rss = renderNewsRss([item]);
+  assert.ok(rss.includes('<link>https://aimedmonitor.com/news/#' + item.id + '</link>'));
+  assert.ok(rss.includes('<guid isPermaLink="true">https://ai.gillespenning.com/news/#' + item.id + '</guid>'));
+});
