@@ -2,6 +2,11 @@
 
 The original phase 3 acceptance remains partly open. Current feature behavior is specified in FUNCTIONALITY.md; each run is recorded in docs/implementation-status.md. Historical backlog: docs/TODO.md.
 
+## 1 January 2027 - new public domain
+
+- [x] Configure and verify aimedmonitor.com and the legacy forwarding at IONOS/GitHub Pages.
+- [ ] Verify the gated Pages deployment with new canonical, sitemap, social and RSS addresses; submit Search Console Change of Address and sitemap.
+
 ## 11 December 2026
 
 - [x] Add the approved autonomous AI research commentary to the homepage preview and News archive.
